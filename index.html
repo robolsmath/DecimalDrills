@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decimal Drills</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0f0f10;
+  --surface: #1a1a1d;
+  --surface2: #242428;
+  --surface3: #2e2e33;
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.16);
+  --text: #f0ede8;
+  --text-muted: rgba(240,237,232,0.5);
+  --text-dim: rgba(240,237,232,0.28);
+  --accent: #f5a623;
+  --accent-dim: rgba(245,166,35,0.12);
+  --accent-hover: rgba(245,166,35,0.22);
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,0.1);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.1);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.1);
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+}
+body.light {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #eceae4;
+  --surface3: #e2e0d8;
+  --border: rgba(0,0,0,0.08);
+  --border-hover: rgba(0,0,0,0.16);
+  --text: #1a1a1d;
+  --text-muted: rgba(26,26,29,0.55);
+  --text-dim: rgba(26,26,29,0.35);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+  flex-shrink: 0;
+}
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.nav-logo span { color: var(--accent); }
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.nav-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+}
+.nav-badge b { color: var(--accent); font-weight: 600; }
+#nav-streak-wrap { display: none; }
+#nav-timer-wrap { display: none; }
+
+/* ─── SCREENS ─── */
+.screen { display: none; flex: 1; }
+.screen.active { display: flex; }
+
+/* ════════════════════════════
+   LOBBY SCREEN
+════════════════════════════ */
+#screen-lobby {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  gap: 0;
+}
+.lobby-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.6rem;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-align: center;
+  margin-bottom: 0.4rem;
+}
+.lobby-title span { color: var(--accent); }
+.lobby-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+/* Mode cards */
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: 2.5rem;
+}
+.mode-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.mode-card:hover { border-color: var(--border-hover); background: var(--surface2); }
+.mode-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.mode-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 12px; right: 14px;
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.mode-icon {
+  font-size: 1.6rem;
+  margin-bottom: 10px;
+  display: block;
+}
+.mode-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+.mode-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Config panel */
+.config-panel {
+  width: 100%;
+  max-width: 560px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 1.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.config-section { margin-bottom: 1.5rem; }
+.config-section:last-child { margin-bottom: 0; }
+.config-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 500;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.config-label .rand-badge {
+  font-size: 0.6rem;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid rgba(245,166,35,0.25);
+  border-radius: 10px;
+  padding: 2px 7px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 600;
+  display: none;
+}
+.config-label .rand-badge.show { display: inline; }
+
+/* Checkbox ops */
+.ops-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.op-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: var(--surface2);
+  user-select: none;
+}
+.op-check:hover { border-color: var(--border-hover); }
+.op-check.checked {
+  border-color: rgba(245,166,35,0.3);
+  background: var(--accent-dim);
+}
+.op-check input[type=checkbox] { display: none; }
+.check-box {
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-hover);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.12s ease;
+}
+.op-check.checked .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.check-tick {
+  font-size: 10px;
+  color: #1a1000;
+  font-weight: 700;
+  display: none;
+}
+.op-check.checked .check-tick { display: block; }
+.op-sym-small {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  background: var(--surface3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.op-check.checked .op-sym-small {
+  background: var(--accent-hover);
+  color: var(--accent);
+}
+.op-check-label { font-size: 0.84rem; color: var(--text-muted); }
+.op-check.checked .op-check-label { color: var(--text); font-weight: 500; }
+
+/* Random toggle */
+.rand-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.rand-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  transition: all 0.15s ease;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.rand-toggle:hover { border-color: var(--border-hover); color: var(--text); }
+.rand-toggle.active {
+  border-color: rgba(96,165,250,0.35);
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+.rand-toggle input { display: none; }
+.rand-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.rand-toggle.active .rand-dot { background: var(--blue); }
+
+/* Difficulty pills */
+.diff-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.diff-pill {
+  padding: 7px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.diff-pill:hover { border-color: var(--border-hover); color: var(--text); }
+.diff-pill.active {
+  background: var(--accent-dim);
+  border-color: rgba(245,166,35,0.3);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Start button */
+.start-btn {
+  width: 100%;
+  max-width: 560px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--accent);
+  color: #1a1000;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  letter-spacing: 0.01em;
+}
+.start-btn:hover { filter: brightness(1.1); }
+.start-btn:active { transform: scale(0.98); }
+.start-btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+
+/* ════════════════════════════
+   DRILL SCREEN
+════════════════════════════ */
+#screen-drill {
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 1.5rem;
+}
+.drill-top {
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+  gap: 0;
+  align-items: start;
+  margin-bottom: 2rem;
+}
+/* progress area */
+.drill-progress { grid-column: 2; padding: 0 1.5rem; }
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 3px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+/* left/right meta */
+.drill-meta-left, .drill-meta-right {
+  padding-top: 2px;
+}
+.drill-meta-right { text-align: right; }
+.meta-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+.meta-val {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.meta-val.amber { color: var(--accent); }
+.meta-val.green { color: var(--green); }
+.meta-val.blue { color: var(--blue); }
+
+/* drill center */
+.drill-center {
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+  gap: 0;
+  align-items: start;
+}
+.problem-card {
+  grid-column: 2;
+  margin: 0 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2.5rem 2rem;
+  transition: border-color 0.2s ease;
+  animation: popIn 0.22s ease;
+}
+.problem-card.correct { border-color: rgba(74,222,128,0.4); }
+.problem-card.wrong   { border-color: rgba(248,113,113,0.4); }
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.94) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.shake { animation: shake 0.35s ease !important; }
+
+.problem-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+.problem-expr {
+  font-family: 'DM Serif Display', serif;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--text);
+  text-align: center;
+  margin-bottom: 2rem;
+  letter-spacing: -0.02em;
+}
+.problem-op { color: var(--accent); margin: 0 10px; }
+.answer-area {
+  display: flex; flex-direction: column; gap: 12px; align-items: center;
+}
+.answer-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.6rem;
+  color: var(--text);
+  text-align: center;
+  outline: none;
+  transition: all 0.15s ease;
+}
+.answer-input:focus { border-color: var(--accent); background: var(--bg); }
+.answer-input.correct-input { border-color: var(--green); background: var(--green-dim); }
+.answer-input.wrong-input   { border-color: var(--red);   background: var(--red-dim); }
+.answer-input:disabled { opacity: 0.7; cursor: default; }
+.feedback {
+  min-height: 20px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.feedback.show { opacity: 1; }
+.feedback.correct { color: var(--green); }
+.feedback.wrong   { color: var(--red); }
+.action-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--accent);
+  color: #1a1000;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.action-btn:hover { filter: brightness(1.1); }
+.action-btn:active { transform: scale(0.98); }
+.action-btn.next-btn {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+.action-btn.next-btn:hover { background: var(--surface3); border-color: var(--border-hover); }
+.hint-btn {
+  background: none; border: none;
+  color: var(--text-dim);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: color 0.15s;
+  padding: 4px 8px;
+}
+.hint-btn:hover { color: var(--text-muted); }
+.hint-text {
+  font-size: 0.8rem; color: var(--text-muted);
+  text-align: center;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  display: none;
+}
+.hint-text.visible { display: block; }
+
+/* Per-question timer */
+.q-timer {
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: 1.2rem;
+  gap: 4px;
+}
+.q-timer-label {
+  font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-dim); font-weight: 500;
+}
+.q-timer-val {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+.q-timer-val.fast { color: var(--green); }
+.q-timer-val.warn { color: var(--accent); }
+
+/* stats sidebar in drill */
+.stats-col {
+  padding-top: 0;
+}
+.stats-col-right { text-align: left; }
+.stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.stat-row-label { font-size: 0.78rem; color: var(--text-muted); }
+.stat-row-val { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+.stat-row-val.g { color: var(--green); }
+.stat-row-val.a { color: var(--accent); }
+.stat-row-val.r { color: var(--red); }
+.stat-row-val.b { color: var(--blue); }
+
+/* Quit link */
+.quit-btn {
+  background: none; border: none;
+  color: var(--text-dim); font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem; cursor: pointer;
+  transition: color 0.15s; margin-top: 0.5rem;
+  text-decoration: underline; text-underline-offset: 3px;
+  display: block;
+}
+.quit-btn:hover { color: var(--text-muted); }
+.end-now-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(96,165,250,0.3);
+  background: var(--blue-dim);
+  color: var(--blue);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-bottom: 8px;
+}
+.end-now-btn:hover { background: rgba(96,165,250,0.18); border-color: rgba(96,165,250,0.5); }
+
+/* ════════════════════════════
+   RESULTS SCREEN
+════════════════════════════ */
+#screen-results {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  gap: 0;
+}
+.results-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.3rem;
+  text-align: center;
+}
+.results-subtitle {
+  font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2.5rem; text-align: center;
+}
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 540px;
+  margin-bottom: 2rem;
+}
+.res-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1rem;
+  text-align: center;
+}
+.res-card-val {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+.res-card-val.a { color: var(--accent); }
+.res-card-val.g { color: var(--green); }
+.res-card-val.b { color: var(--blue); }
+.res-card-label {
+  font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-dim); font-weight: 500;
+}
+.results-log {
+  width: 100%;
+  max-width: 540px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.log-header {
+  display: grid;
+  grid-template-columns: 40px 1fr 80px 80px 70px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-dim); font-weight: 500;
+}
+.log-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 80px 80px 70px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem; align-items: center;
+}
+.log-row:last-child { border-bottom: none; }
+.log-row.log-correct { background: rgba(74,222,128,0.03); }
+.log-row.log-wrong   { background: rgba(248,113,113,0.03); }
+.log-num { color: var(--text-dim); }
+.log-expr { font-family: 'DM Serif Display', serif; font-size: 0.9rem; }
+.log-answer { color: var(--text-muted); font-size: 0.8rem; }
+.log-time { color: var(--blue); font-size: 0.8rem; }
+.log-status { font-size: 0.75rem; font-weight: 600; }
+.log-status.ok { color: var(--green); }
+.log-status.ng { color: var(--red); }
+
+.results-actions {
+  display: flex; gap: 10px; width: 100%; max-width: 540px;
+}
+.res-btn {
+  flex: 1; padding: 13px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+  font-weight: 500; cursor: pointer; transition: all 0.15s ease;
+}
+.res-btn:hover { background: var(--surface3); border-color: var(--border-hover); }
+.res-btn.primary {
+  background: var(--accent); color: #1a1000;
+  border-color: transparent; font-weight: 600;
+}
+.res-btn.primary:hover { filter: brightness(1.1); }
+
+/* Multiple choice options */
+.mc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+.mc-option {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.mc-option:hover { border-color: var(--border-hover); background: var(--surface3); }
+.mc-option.mc-correct { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+.mc-option.mc-wrong   { border-color: var(--red);   background: var(--red-dim);   color: var(--red); }
+.mc-option.mc-reveal  { border-color: var(--green); background: var(--green-dim); color: var(--green); opacity: 0.7; }
+.mc-option.mc-disabled { pointer-events: none; }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Decimal<span>Drills</span></div>
+  <div class="nav-right">
+    <div class="nav-badge" id="nav-streak-wrap">🔥 Streak <b id="nav-streak">0</b></div>
+    <div class="nav-badge" id="nav-timer-wrap">⏱ Session <b id="nav-session-time">0:00</b></div>
+  </div>
+  
+  <button id="theme-btn" onclick="toggleTheme()"
+  style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;
+         padding:4px 12px;font-size:0.82rem;color:var(--text-muted);cursor:pointer;
+         font-family:'DM Sans',sans-serif;transition:all 0.15s ease;">
+  ☀ Light
+</button>
+
+</nav>
+
+
+<!-- ══════════════════════════════════════
+     LOBBY
+══════════════════════════════════════ -->
+<div class="screen active" id="screen-lobby">
+  <div style="display:flex;flex-direction:column;align-items:center;width:100%;padding:3rem 1.5rem;">
+
+    <div class="lobby-title">Decimal <span>Drills</span></div>
+    <div class="lobby-subtitle">Sharpen your arithmetic with timed decimal practice.</div>
+
+    <!-- Mode select -->
+    <div class="mode-grid">
+      <div class="mode-card selected" id="mode-sprint" onclick="selectMode('sprint')">
+        <span class="mode-icon">⚡</span>
+        <div class="mode-name">Sprint</div>
+        <div class="mode-desc">25 questions. Ends with a full performance summary.</div>
+      </div>
+      <div class="mode-card" id="mode-endless" onclick="selectMode('endless')">
+        <span class="mode-icon">∞</span>
+        <div class="mode-name">Endless</div>
+        <div class="mode-desc">No limit. Drill as long as you want, quit anytime.</div>
+      </div>
+    </div>
+
+    <!-- Config panel -->
+    <div class="config-panel">
+
+      <!-- Operations -->
+      <div class="config-section">
+        <div class="config-label">
+          Operations
+          <span class="rand-badge" id="ops-rand-badge">Random</span>
+        </div>
+        <div class="rand-toggle-row">
+          <div class="rand-toggle" id="ops-rand-toggle" onclick="toggleOpsRandom()">
+            <span class="rand-dot"></span>
+            Randomise all
+          </div>
+        </div>
+        <div class="ops-grid" id="ops-grid">
+          <div class="op-check checked" id="opcheck-addition" onclick="toggleOp('addition')">
+            <span class="check-box"><span class="check-tick">✓</span></span>
+            <span class="op-sym-small">+</span>
+            <span class="op-check-label">Addition</span>
+          </div>
+          <div class="op-check checked" id="opcheck-subtraction" onclick="toggleOp('subtraction')">
+            <span class="check-box"><span class="check-tick">✓</span></span>
+            <span class="op-sym-small">−</span>
+            <span class="op-check-label">Subtraction</span>
+          </div>
+          <div class="op-check checked" id="opcheck-multiplication" onclick="toggleOp('multiplication')">
+            <span class="check-box"><span class="check-tick">✓</span></span>
+            <span class="op-sym-small">×</span>
+            <span class="op-check-label">Multiplication</span>
+          </div>
+          <div class="op-check checked" id="opcheck-division" onclick="toggleOp('division')">
+            <span class="check-box"><span class="check-tick">✓</span></span>
+            <span class="op-sym-small">÷</span>
+            <span class="op-check-label">Division</span>
+          </div>
+          <div class="op-check" id="opcheck-dec2frac" onclick="toggleOp('dec2frac')">
+            <span class="check-box"><span class="check-tick">✓</span></span>
+            <span class="op-sym-small" style="font-size:0.6rem;letter-spacing:-1px">d→f</span>
+            <span class="op-check-label">Dec → Frac</span>
+            </div>
+            <div class="op-check" id="opcheck-frac2dec" onclick="toggleOp('frac2dec')">
+            <span class="check-box"><span class="check-tick">✓</span></span>
+            <span class="op-sym-small" style="font-size:0.6rem;letter-spacing:-1px">f→d</span>
+            <span class="op-check-label">Frac → Dec</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="config-section">
+        <div class="config-label">
+          Difficulty
+          <span class="rand-badge" id="diff-rand-badge">Random</span>
+        </div>
+        <div class="rand-toggle-row">
+          <div class="rand-toggle" id="diff-rand-toggle" onclick="toggleDiffRandom()">
+            <span class="rand-dot"></span>
+            Randomise each question
+          </div>
+        </div>
+        <div class="diff-pills" id="diff-pills">
+          <span class="diff-pill active" data-diff="1" onclick="selectDiff(this)">Easy</span>
+          <span class="diff-pill" data-diff="2" onclick="selectDiff(this)">Average</span>
+          <span class="diff-pill" data-diff="3" onclick="selectDiff(this)">Difficult</span>
+          <span class="diff-pill" data-diff="4" onclick="selectDiff(this)">Insane</span>
+        </div>
+      </div>
+
+      <!-- Sprint question count -->
+      <div class="config-section" id="sprint-count-section">
+        <div class="config-label">Questions per sprint</div>
+        <div class="diff-pills">
+          <span class="diff-pill" data-count="5" onclick="selectSprintCount(this)">5</span>
+          <span class="diff-pill" data-count="10" onclick="selectSprintCount(this)">10</span>
+          <span class="diff-pill" data-count="15" onclick="selectSprintCount(this)">15</span>
+          <span class="diff-pill" data-count="20" onclick="selectSprintCount(this)">20</span>
+          <span class="diff-pill active" data-count="25" onclick="selectSprintCount(this)">25</span>
+          <span class="diff-pill" data-count="30" onclick="selectSprintCount(this)">30</span>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="start-btn" id="start-btn" onclick="startSession()">Start Sprint →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DRILL
+══════════════════════════════════════ -->
+<div class="screen" id="screen-drill">
+  <div style="display:flex;flex-direction:column;align-items:center;width:100%;padding:2.5rem 1.5rem;">
+
+    <!-- top bar -->
+    <div class="drill-top">
+      <div class="drill-meta-left">
+        <div class="meta-label">Streak</div>
+        <div class="meta-val amber" id="d-streak">0</div>
+      </div>
+      <div class="drill-progress">
+        <div class="progress-meta">
+          <span id="d-q-label">Question 1 of 25</span>
+          <span id="d-score">0 / 0 correct</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="d-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="drill-meta-right">
+        <div class="meta-label">Accuracy</div>
+        <div class="meta-val green" id="d-acc">—</div>
+      </div>
+    </div>
+
+    <!-- center row -->
+    <div class="drill-center">
+      <!-- left stats -->
+      <div class="stats-col">
+        <div class="stat-row">
+          <span class="stat-row-label">Answered</span>
+          <span class="stat-row-val" id="ds-answered">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">Correct</span>
+          <span class="stat-row-val g" id="ds-correct">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">Wrong</span>
+          <span class="stat-row-val r" id="ds-wrong">0</span>
+        </div>
+        <div class="stat-row" style="margin-top:6px">
+          <span class="stat-row-label">Fastest</span>
+          <span class="stat-row-val b" id="ds-fastest">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">Avg time</span>
+          <span class="stat-row-val b" id="ds-avg">—</span>
+        </div>
+      </div>
+
+      <!-- problem card -->
+      <div class="problem-card" id="problem-card">
+        <div class="problem-label" id="problem-label">Addition · Easy</div>
+        <div class="problem-expr">
+          <span id="num-a">—</span>
+          <span class="problem-op" id="op-symbol">+</span>
+          <span id="num-b">—</span>
+        </div>
+        <div class="answer-area">
+          <input class="answer-input" type="text" id="answer-input"
+            placeholder="?" autocomplete="off" autocorrect="off" spellcheck="false">
+          <div class="feedback" id="feedback"></div>
+          <div class="hint-text" id="hint-text"></div>
+          <div class="mc-grid" id="mc-grid" style="display:none"></div>
+          <button class="action-btn" id="check-btn" onclick="checkAnswer()">Check Answer</button>
+          <button class="hint-btn" id="hint-btn" onclick="showHint()">Show hint</button>
+        </div>
+        <div class="q-timer">
+          <div class="q-timer-label">This question</div>
+          <div class="q-timer-val" id="q-timer-val">0.0s</div>
+        </div>
+      </div>
+
+      <!-- right: buttons -->
+      <div class="stats-col stats-col-right">
+        <button class="end-now-btn" id="end-now-btn" onclick="endNow()" style="display:none">End &amp; see results</button>
+        <button class="quit-btn" id="quit-btn" onclick="quitSession()">Quit session</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     RESULTS
+══════════════════════════════════════ -->
+<div class="screen" id="screen-results">
+  <div style="display:flex;flex-direction:column;align-items:center;width:100%;padding:3rem 1.5rem;">
+    <div class="results-title" id="res-title">Sprint Complete!</div>
+    <div class="results-subtitle" id="res-subtitle">Here's how you did.</div>
+
+    <div class="results-grid">
+      <div class="res-card">
+        <div class="res-card-val a" id="res-score">—</div>
+        <div class="res-card-label">Score</div>
+      </div>
+      <div class="res-card">
+        <div class="res-card-val g" id="res-acc">—</div>
+        <div class="res-card-label">Accuracy</div>
+      </div>
+      <div class="res-card">
+        <div class="res-card-val b" id="res-time">—</div>
+        <div class="res-card-label">Total time</div>
+      </div>
+      <div class="res-card">
+        <div class="res-card-val b" id="res-avg">—</div>
+        <div class="res-card-label">Avg / question</div>
+      </div>
+      <div class="res-card">
+        <div class="res-card-val b" id="res-fastest">—</div>
+        <div class="res-card-label">Fastest answer</div>
+      </div>
+      <div class="res-card">
+        <div class="res-card-val a" id="res-streak">—</div>
+        <div class="res-card-label">Best streak</div>
+      </div>
+    </div>
+
+    <div class="results-log" id="results-log">
+      <div class="log-header">
+        <span>#</span>
+        <span>Problem</span>
+        <span>Your answer</span>
+        <span>Correct answer</span>
+        <span>Time</span>
+      </div>
+      <div id="log-body"></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="res-btn" onclick="goLobby()">← Change settings</button>
+      <button class="res-btn primary" onclick="replaySameConfig()">Play again →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+let cfgMode = 'sprint';
+let cfgOps = new Set(['addition','subtraction','multiplication','division']);
+let cfgOpsRandom = false;
+let cfgDiff = 1;
+let cfgDiffRandom = false;
+
+let sessionLog = [];
+let sessionTotal = 0, sessionCorrect = 0;
+let streak = 0, bestStreak = 0;
+let questionNum = 0;
+let answered = false;
+
+let currentOp, currentDiff, numA, numB, correctAnswer, currentProblem;
+
+let qTimerStart = 0;
+let qTimerInterval = null;
+let sessionTimerStart = 0;
+let sessionTimerInterval = null;
+
+let cfgSprintCount = 25;
+
+const opSymbols = { addition:'+', subtraction:'−', multiplication:'×', division:'÷', dec2frac: '→', frac2dec: '→'};
+const opLabels  = { addition:'Addition', subtraction:'Subtraction', multiplication:'Multiplication', division:'Division', dec2frac: 'Dec → Frac', frac2dec: 'Frac → Dec'};
+const diffLabels = { 1:'Easy', 2:'Average', 3:'Difficult', 4:'Insane' };
+
+// ─── LOBBY LOGIC ─────────────────────────────────────────────
+function selectMode(m) {
+  cfgMode = m;
+  document.getElementById('mode-sprint').classList.toggle('selected', m==='sprint');
+  document.getElementById('mode-endless').classList.toggle('selected', m==='endless');
+  document.getElementById('start-btn').textContent =
+    m === 'sprint' ? 'Start Sprint →' : 'Start Endless →';
+  document.getElementById('sprint-count-section').style.display =
+    m === 'sprint' ? '' : 'none';
+}
+
+function selectSprintCount(el) {
+  document.querySelectorAll('#sprint-count-section .diff-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  cfgSprintCount = parseInt(el.dataset.count);
+  document.querySelector('#mode-sprint .mode-desc').textContent =
+    `${cfgSprintCount} questions. Ends with a full performance summary.`;
+}
+
+function toggleOp(op) {
+  if (cfgOpsRandom) return;
+  const el = document.getElementById('opcheck-' + op);
+  if (cfgOps.has(op)) {
+    if (cfgOps.size === 1) return; // keep at least one
+    cfgOps.delete(op);
+    el.classList.remove('checked');
+  } else {
+    cfgOps.add(op);
+    el.classList.add('checked');
+  }
+}
+
+function toggleOpsRandom() {
+  cfgOpsRandom = !cfgOpsRandom;
+  const tog = document.getElementById('ops-rand-toggle');
+  const badge = document.getElementById('ops-rand-badge');
+  tog.classList.toggle('active', cfgOpsRandom);
+  badge.classList.toggle('show', cfgOpsRandom);
+  document.getElementById('ops-grid').style.opacity = cfgOpsRandom ? '0.35' : '1';
+  document.getElementById('ops-grid').style.pointerEvents = cfgOpsRandom ? 'none' : '';
+}
+
+function selectDiff(el) {
+  if (cfgDiffRandom) return;
+  document.querySelectorAll('.diff-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  cfgDiff = parseInt(el.dataset.diff);
+}
+
+function toggleDiffRandom() {
+  cfgDiffRandom = !cfgDiffRandom;
+  const tog = document.getElementById('diff-rand-toggle');
+  const badge = document.getElementById('diff-rand-badge');
+  tog.classList.toggle('active', cfgDiffRandom);
+  badge.classList.toggle('show', cfgDiffRandom);
+  document.getElementById('diff-pills').style.opacity = cfgDiffRandom ? '0.35' : '1';
+  document.getElementById('diff-pills').style.pointerEvents = cfgDiffRandom ? 'none' : '';
+}
+
+// ─── SESSION START ────────────────────────────────────────────
+function startSession() {
+  sessionLog = [];
+  sessionTotal = 0; sessionCorrect = 0;
+  streak = 0; bestStreak = 0;
+  questionNum = 0;
+
+  document.getElementById('nav-streak-wrap').style.display = 'flex';
+  document.getElementById('nav-timer-wrap').style.display = 'flex';
+  document.getElementById('end-now-btn').style.display = cfgMode === 'endless' ? 'block' : 'none';
+
+  sessionTimerStart = Date.now();
+  clearInterval(sessionTimerInterval);
+  sessionTimerInterval = setInterval(() => {
+    const s = Math.floor((Date.now() - sessionTimerStart) / 1000);
+    document.getElementById('nav-session-time').textContent = fmtTime(s);
+  }, 500);
+
+  showScreen('drill');
+  nextQuestion();
+}
+
+// ─── PROBLEM GENERATION ───────────────────────────────────────
+function pickOp() {
+  if (cfgOpsRandom) {
+    const all = ['addition','subtraction','multiplication','division'];
+    return all[Math.floor(Math.random() * all.length)];
+  }
+  const arr = [...cfgOps];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pickDiff() {
+  if (cfgDiffRandom) return Math.floor(Math.random() * 4) + 1;
+  return cfgDiff;
+}
+
+function round(n, dp) { return Math.round(n * Math.pow(10,dp)) / Math.pow(10,dp); }
+
+function randDec(min, max, dp) {
+  return round(Math.random() * (max - min) + min, dp);
+}
+
+function genProblem(op, diff) {
+  // conversion types are handled separately
+  if (op === 'dec2frac' || op === 'frac2dec') return genConversionProblem(op, diff);
+  
+  const dpMap = { 1:1, 2:2, 3:3, 4:4 };
+  const maxMap = { 1:9, 2:99, 3:99, 4:999 };
+  const dp1 = dpMap[diff], dp2 = dpMap[diff];
+  const mx = maxMap[diff];
+  let a, b, ans;
+
+  if (op === 'addition') {
+    a = randDec(0.1, mx, dp1);
+    b = randDec(0.1, mx, dp2);
+    ans = round(a + b, dp1);
+
+  } else if (op === 'subtraction') {
+    a = randDec(1, mx, dp1);
+    b = randDec(0.1, a - Math.pow(10,-dp2), dp2);
+    ans = round(a - b, dp1);
+
+  } else if (op === 'multiplication') {
+    const mxM = diff <= 2 ? 9 : 99;
+    a = randDec(0.1, mxM, dp1);
+    b = randDec(0.1, diff === 4 ? 9 : mxM, dp2);
+    ans = round(a * b, dp1 + dp2);
+
+  } else {
+    // division — construct clean answers
+    const ansDp = dp1;
+    ans = randDec(0.1, diff <= 2 ? 9 : 99, ansDp);
+    b   = randDec(0.1, diff === 4 ? 99 : 9, 1);
+    a   = round(ans * b, ansDp + 1);
+    ans = round(a / b, ansDp + 2);
+  }
+
+  return { a, b, ans };
+}
+
+// ─── CONVERSION HELPERS ──────────────────────────────────────
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function decToFrac(dec) {
+  // returns { num, den, display } in lowest terms
+  const places = (dec.toString().split('.')[1] || '').length;
+  const den = Math.pow(10, places);
+  const num = Math.round(dec * den);
+  const g = gcd(Math.abs(num), den);
+  return { num: num/g, den: den/g, display: `${num/g}/${den/g}` };
+}
+
+function fracToDecDisplay(num, den) {
+  // round to 4 dp max, strip trailing zeros
+  return parseFloat((num / den).toFixed(4)).toString();
+}
+
+function genConversionProblem(op, diff) {
+  // pool of "nice" fractions per difficulty
+  const pools = {
+    1: [{n:1,d:2},{n:1,d:4},{n:3,d:4},{n:1,d:5},{n:2,d:5},{n:3,d:5},{n:4,d:5},
+        {n:1,d:10},{n:3,d:10},{n:7,d:10}],
+    2: [{n:1,d:8},{n:3,d:8},{n:5,d:8},{n:7,d:8},{n:1,d:20},{n:3,d:20},{n:7,d:20},
+        {n:11,d:20},{n:1,d:25},{n:3,d:25},{n:6,d:25},{n:11,d:25}],
+    3: [{n:1,d:6},{n:5,d:6},{n:1,d:3},{n:2,d:3},{n:1,d:9},{n:2,d:9},{n:4,d:9},
+        {n:5,d:9},{n:7,d:9},{n:8,d:9},{n:1,d:12},{n:5,d:12},{n:7,d:12},{n:11,d:12}],
+    4: [{n:1,d:7},{n:2,d:7},{n:3,d:7},{n:4,d:7},{n:1,d:11},{n:1,d:13},{n:2,d:11},
+        {n:3,d:11},{n:1,d:15},{n:2,d:15},{n:4,d:15},{n:7,d:15},{n:11,d:15}],
+  };
+  const pool = pools[diff];
+  const frac = pool[Math.floor(Math.random() * pool.length)];
+  const { n, d } = frac;
+  const decVal = n / d;
+  const decStr = fracToDecDisplay(n, d);
+  const fracStr = `${n}/${d}`;
+
+  if (op === 'dec2frac') {
+    // question: given decimal, pick correct fraction
+    const correct = fracStr;
+    const distractors = genFracDistractors(n, d, pool, diff);
+    const choices = shuffle([correct, ...distractors.slice(0,3)]);
+    return { display: decStr, choices, correct, isConversion: true, op, diff };
+  } else {
+    // frac2dec: given fraction, pick correct decimal
+    const correct = decStr;
+    const distractors = genDecDistractors(decVal, n, d, diff);
+    const choices = shuffle([correct, ...distractors.slice(0,3)]);
+    return { display: fracStr, choices, correct, isConversion: true, op, diff };
+  }
+}
+
+function genFracDistractors(n, d, pool, diff) {
+  // pick other fractions from pool that aren't equivalent
+  const correct = `${n}/${d}`;
+  const others = pool
+    .filter(f => `${f.n}/${f.d}` !== correct && Math.abs(f.n/f.d - n/d) > 0.01)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+  // pad with arithmetic variants if pool too small
+  while (others.length < 3) {
+    const rn = n + Math.floor(Math.random()*3) + 1;
+    const rd = d;
+    if (`${rn}/${rd}` !== correct) others.push({n:rn, d:rd});
+  }
+  return others.map(f => `${f.n}/${f.d}`);
+}
+
+function genDecDistractors(correct, n, d, diff) {
+  const distractors = new Set();
+  const variants = [
+    parseFloat((n / d + 0.1).toFixed(4)),
+    parseFloat((n / d - 0.1).toFixed(4)),
+    parseFloat((n / (d+1)).toFixed(4)),
+    parseFloat(((n+1) / d).toFixed(4)),
+    parseFloat((n / d * 10).toFixed(4)),
+  ];
+  for (const v of variants) {
+    if (v > 0 && v !== correct) distractors.add(v.toString());
+    if (distractors.size >= 3) break;
+  }
+  return [...distractors];
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function nextQuestion() {
+  questionNum++;
+  answered = false;
+
+  currentOp   = pickOp();
+  currentDiff = pickDiff();
+  const prob = genProblem(currentOp, currentDiff);
+  currentProblem = prob;          // ADD this line
+  if (!prob.isConversion) {
+    numA = prob.a; numB = prob.b; correctAnswer = prob.ans;
+  }
+
+  renderProblem();
+  startQTimer();
+  updateDrillUI();
+}
+
+// ─── RENDER ───────────────────────────────────────────────────
+function renderProblem() {
+  const card = document.getElementById('problem-card');
+  card.className = 'problem-card';
+  void card.offsetWidth;
+  card.className = 'problem-card';
+
+  document.getElementById('problem-label').textContent =
+    `${opLabels[currentOp]} · ${diffLabels[currentDiff]}`;
+  document.getElementById('num-a').textContent = numA;
+  document.getElementById('op-symbol').textContent = opSymbols[currentOp];
+  document.getElementById('num-b').textContent = numB;
+
+  const inp = document.getElementById('answer-input');
+  inp.value = ''; inp.className = 'answer-input';
+  inp.disabled = false; inp.placeholder = '?';
+  inp.focus();
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('hint-text').className = 'hint-text';
+  document.getElementById('hint-text').textContent = '';
+
+  const btn = document.getElementById('check-btn');
+  btn.textContent = 'Check Answer';
+  btn.className = 'action-btn';
+  btn.onclick = checkAnswer;
+
+  document.getElementById('hint-btn').style.display = 'inline-block';
+  // after: document.getElementById('hint-btn').style.display = 'inline-block';
+  // ADD:
+  const isMC = !!(currentProblem && currentProblem.isConversion);
+  document.getElementById('answer-input').style.display = isMC ? 'none' : '';
+  document.getElementById('check-btn').style.display    = isMC ? 'none' : '';
+  document.getElementById('mc-grid').style.display      = isMC ? 'grid' : 'none';
+
+  if (isMC) {
+    document.getElementById('hint-btn').style.display = 'none';
+    const grid = document.getElementById('mc-grid');
+    grid.innerHTML = '';
+    currentProblem.choices.forEach(choice => {
+      const btn = document.createElement('div');
+      btn.className = 'mc-option';
+      btn.textContent = choice;
+      btn.onclick = () => checkMC(choice, btn);
+      grid.appendChild(btn);
+    });
+    // update label
+    document.getElementById('problem-label').textContent =
+      `${opLabels[currentOp]} · ${diffLabels[currentDiff]}`;
+    // show the prompt instead of a/op/b
+    document.getElementById('num-a').textContent = currentProblem.display;
+    document.getElementById('op-symbol').textContent = '';
+    document.getElementById('num-b').textContent = '';
+  }
+  
+  if (cfgMode === 'sprint') {
+    document.getElementById('d-q-label').textContent =
+      `Question ${questionNum} of ${cfgSprintCount}`;
+    document.getElementById('d-progress-fill').style.width =
+      ((questionNum - 1) / cfgSprintCount * 100) + '%';
+  } else {
+    document.getElementById('d-q-label').textContent = `Question ${questionNum}`;
+    document.getElementById('d-progress-fill').style.width = '0%';
+  }
+}
+
+// ─── PER-QUESTION TIMER ───────────────────────────────────────
+function startQTimer() {
+  qTimerStart = Date.now();
+  clearInterval(qTimerInterval);
+  qTimerInterval = setInterval(() => {
+    const s = (Date.now() - qTimerStart) / 1000;
+    const el = document.getElementById('q-timer-val');
+    el.textContent = s.toFixed(1) + 's';
+    el.className = 'q-timer-val' + (s < 5 ? ' fast' : s > 15 ? ' warn' : '');
+  }, 100);
+}
+
+function stopQTimer() {
+  clearInterval(qTimerInterval);
+  return (Date.now() - qTimerStart) / 1000;
+}
+
+// ─── CHECK ────────────────────────────────────────────────────
+function checkAnswer() {
+  if (answered) return;
+  const inp = document.getElementById('answer-input');
+  const raw = inp.value.trim();
+  if (!raw) { inp.focus(); return; }
+  const userVal = parseFloat(raw);
+  if (isNaN(userVal)) { showFeedback('Enter a valid number.','wrong'); shakeCard(); return; }
+
+  const elapsed = stopQTimer();
+  document.getElementById('q-timer-val').textContent = elapsed.toFixed(1) + 's';
+
+  answered = true;
+  sessionTotal++;
+
+  const tol = 0.001;
+  const isCorrect = Math.abs(userVal - correctAnswer) < tol;
+
+  // log
+  sessionLog.push({
+    num: questionNum, op: currentOp, diff: currentDiff,
+    a: numA, b: numB, correct: correctAnswer,
+    userAns: raw, isCorrect, elapsed
+  });
+
+  const card = document.getElementById('problem-card');
+  inp.disabled = true;
+
+  const btn = document.getElementById('check-btn');
+  document.getElementById('hint-btn').style.display = 'none';
+
+  if (isCorrect) {
+    sessionCorrect++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    inp.className = 'answer-input correct-input';
+    card.className = 'problem-card correct';
+    showFeedback('Correct! 🎉','correct');
+  } else {
+    streak = 0;
+    inp.className = 'answer-input wrong-input';
+    card.className = 'problem-card wrong';
+    shakeCard();
+    showFeedback(`Not quite — the answer is ${correctAnswer}`, 'wrong');
+  }
+
+  // check sprint end
+  if (cfgMode === 'sprint' && questionNum >= cfgSprintCount) {
+    btn.textContent = 'See Results →';
+    btn.className = 'action-btn';
+    btn.onclick = endSprint;
+  } else {
+    btn.textContent = 'Next Question →';
+    btn.className = 'action-btn next-btn';
+    btn.onclick = nextQuestion;
+  }
+
+  updateDrillUI();
+}
+
+function checkMC(choice, el) {
+  if (answered) return;
+  const elapsed = stopQTimer();
+  document.getElementById('q-timer-val').textContent = elapsed.toFixed(1) + 's';
+  answered = true;
+  sessionTotal++;
+
+  const isCorrect = choice === currentProblem.correct;
+
+  // style all options
+  document.querySelectorAll('.mc-option').forEach(opt => {
+    opt.classList.add('mc-disabled');
+    if (opt.textContent === currentProblem.correct) opt.classList.add('mc-reveal');
+  });
+  if (!isCorrect) el.classList.add('mc-wrong');
+
+  sessionLog.push({
+    num: questionNum, op: currentOp, diff: currentDiff,
+    a: currentProblem.display, b: '', correct: currentProblem.correct,
+    userAns: choice, isCorrect, elapsed
+  });
+
+  if (isCorrect) {
+    sessionCorrect++; streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    showFeedback('Correct! 🎉', 'correct');
+  } else {
+    streak = 0;
+    showFeedback(`Not quite — answer is ${currentProblem.correct}`, 'wrong');
+  }
+
+  // show next/end button
+  const btn = document.getElementById('check-btn');
+  btn.style.display = '';
+  if (cfgMode === 'sprint' && questionNum >= cfgSprintCount) {
+    btn.textContent = 'See Results →';
+    btn.className = 'action-btn';
+    btn.onclick = endSprint;
+  } else {
+    btn.textContent = 'Next Question →';
+    btn.className = 'action-btn next-btn';
+    btn.onclick = nextQuestion;
+  }
+
+  updateDrillUI();
+}
+
+function endNow() {
+  clearInterval(sessionTimerInterval);
+  clearInterval(qTimerInterval);
+  buildResultsScreen();
+  showScreen('results');
+}
+
+function endSprint() {
+  clearInterval(sessionTimerInterval);
+  clearInterval(qTimerInterval);
+  buildResultsScreen();
+  showScreen('results');
+}
+
+function quitSession() {
+  clearInterval(sessionTimerInterval);
+  clearInterval(qTimerInterval);
+  if (sessionTotal > 0) {
+    buildResultsScreen();
+    showScreen('results');
+  } else {
+    goLobby();
+  }
+}
+
+// ─── DRILL UI UPDATE ─────────────────────────────────────────
+function updateDrillUI() {
+  document.getElementById('d-streak').textContent = streak;
+  document.getElementById('nav-streak').textContent = streak;
+  document.getElementById('d-score').textContent = `${sessionCorrect} / ${sessionTotal} correct`;
+  const acc = sessionTotal === 0 ? '—' : Math.round(sessionCorrect/sessionTotal*100) + '%';
+  document.getElementById('d-acc').textContent = acc;
+
+  document.getElementById('ds-answered').textContent = sessionTotal;
+  document.getElementById('ds-correct').textContent = sessionCorrect;
+  document.getElementById('ds-wrong').textContent = sessionTotal - sessionCorrect;
+
+  const times = sessionLog.map(r => r.elapsed);
+  if (times.length) {
+    const mn = Math.min(...times);
+    const avg = times.reduce((a,b)=>a+b,0)/times.length;
+    document.getElementById('ds-fastest').textContent = mn.toFixed(1) + 's';
+    document.getElementById('ds-avg').textContent = avg.toFixed(1) + 's';
+  }
+}
+
+// ─── RESULTS ─────────────────────────────────────────────────
+function buildResultsScreen() {
+  const total = sessionLog.length;
+  const correct = sessionLog.filter(r=>r.isCorrect).length;
+  const acc = total === 0 ? '—' : Math.round(correct/total*100) + '%';
+  const totalSec = (Date.now() - sessionTimerStart) / 1000;
+  const times = sessionLog.map(r=>r.elapsed);
+  const fastest = times.length ? Math.min(...times).toFixed(1)+'s' : '—';
+  const avgT = times.length ? (times.reduce((a,b)=>a+b,0)/times.length).toFixed(1)+'s' : '—';
+
+  document.getElementById('res-title').textContent =
+    cfgMode === 'sprint' ? 'Sprint Complete!' : 'Session Summary';
+  document.getElementById('res-subtitle').textContent =
+    cfgMode === 'sprint'
+      ? `You answered all ${cfgSprintCount} questions.`
+      : `You answered ${total} question${total!==1?'s':''}.`;
+
+  document.getElementById('res-score').textContent = `${correct}/${total}`;
+  document.getElementById('res-acc').textContent = acc;
+  document.getElementById('res-time').textContent = fmtTime(Math.floor(totalSec));
+  document.getElementById('res-avg').textContent = avgT;
+  document.getElementById('res-fastest').textContent = fastest;
+  document.getElementById('res-streak').textContent = bestStreak;
+
+  const body = document.getElementById('log-body');
+  body.innerHTML = '';
+  sessionLog.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'log-row ' + (r.isCorrect ? 'log-correct' : 'log-wrong');
+    row.innerHTML = `
+      <span class="log-num">${r.num}</span>
+      <span class="log-expr">${r.a} ${opSymbols[r.op]} ${r.b}</span>
+      <span class="log-answer">${r.userAns}</span>
+      <span class="log-answer">${r.correct}</span>
+      <span class="log-time">${r.elapsed.toFixed(1)}s</span>
+    `;
+    body.appendChild(row);
+  });
+}
+
+function goLobby() {
+  clearInterval(sessionTimerInterval);
+  clearInterval(qTimerInterval);
+  document.getElementById('nav-streak-wrap').style.display = 'none';
+  document.getElementById('nav-timer-wrap').style.display = 'none';
+  showScreen('lobby');
+}
+
+function replaySameConfig() { startSession(); }
+
+// ─── HELPERS ─────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+function showFeedback(msg, type) {
+  const fb = document.getElementById('feedback');
+  fb.textContent = msg;
+  fb.className = `feedback show ${type}`;
+}
+
+function shakeCard() {
+  const c = document.getElementById('problem-card');
+  c.classList.add('shake');
+  setTimeout(() => c.classList.remove('shake'), 400);
+}
+
+function showHint() {
+  const ht = document.getElementById('hint-text');
+  const hints = {
+    addition: 'Align the decimal points and add column by column.',
+    subtraction: 'Align the decimal points and subtract, borrowing if needed.',
+    multiplication: 'Ignore decimals, multiply whole numbers, then place the decimal.',
+    division: `Try multiplying your guess by ${numB} — does it equal ${numA}?`
+  };
+  ht.textContent = hints[currentOp];
+  ht.className = 'hint-text visible';
+  document.getElementById('hint-btn').style.display = 'none';
+}
+
+function handleKey(e) {
+  if (e.key !== 'Enter') return;
+  // ignore if a button itself is focused (prevent double-fire)
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  if (answered) {
+    const btn = document.getElementById('check-btn');
+    if (btn && btn.onclick) btn.onclick();
+  } else {
+    checkAnswer();
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (document.getElementById('screen-drill').classList.contains('active')) {
+    handleKey(e);
+  }
+});
+
+function fmtTime(totalSec) {
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light');
+  const btn = document.getElementById('theme-btn');
+  btn.textContent = isLight ? '☽ Dark' : '☀ Light';
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+}
+
+// restore saved preference on load
+(function() {
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light');
+    document.getElementById('theme-btn').textContent = '☽ Dark';
+  }
+})();
+
+</script>
+</body>
+</html>
