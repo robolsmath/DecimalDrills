@@ -723,9 +723,94 @@ nav {
 .mc-option.mc-reveal  { border-color: var(--green); background: var(--green-dim); color: var(--green); opacity: 0.7; }
 .mc-option.mc-disabled { pointer-events: none; }
 
+/* Smart Score mode */
+.score-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.score-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: visible;
+  position: relative;
+  margin-top: 4px;
+}
+.score-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease, background 0.4s ease;
+  background: var(--accent);
+}
+.score-bar-fill.challenge { background: var(--red); }
+.score-bar-fill.negative  { background: var(--red); width: 0% !important; }
+.score-threshold-marker {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  background: var(--green);
+  border-radius: 1px;
+  left: 90%;
+}
+
+/* Challenge mode toast notification */
+.challenge-toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--surface);
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
+  padding: 14px 22px;
+  text-align: center;
+  z-index: 100;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  min-width: 260px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.challenge-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.challenge-toast-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  color: var(--red);
+  margin-bottom: 4px;
+}
+.challenge-toast-body {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Score delta animation */
+.score-delta {
+  position: absolute;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 1;
+  transition: none;
+}
+.score-delta.plus  { color: var(--green); }
+.score-delta.minus { color: var(--red); }
+
 </style>
 </head>
 <body>
+  <div class="challenge-toast" id="challenge-toast">
+    <div class="challenge-toast-title">⚠ Challenge Mode!</div>
+    <div class="challenge-toast-body">Score reached 90!<br>Now +3 per correct, −5 per wrong.<br>Don't fall below 90!</div>
+  </div>
 
 <nav>
   <div class="nav-logo">Decimal<span>Drills</span></div>
@@ -754,11 +839,16 @@ nav {
     <div class="lobby-subtitle">Sharpen your arithmetic with timed decimal practice.</div>
 
     <!-- Mode select -->
-    <div class="mode-grid">
+    <div class="mode-grid" style="grid-template-columns:1fr 1fr 1fr;max-width:840px">
       <div class="mode-card selected" id="mode-sprint" onclick="selectMode('sprint')">
         <span class="mode-icon">⚡</span>
         <div class="mode-name">Sprint</div>
         <div class="mode-desc">25 questions. Ends with a full performance summary.</div>
+      </div>
+      <div class="mode-card" id="mode-smart" onclick="selectMode('smart')">
+        <span class="mode-icon">🎯</span>
+        <div class="mode-name">Smart Score</div>
+        <div class="mode-desc">Reach 100 points. Plus points for correct, minus points for incorrect. Enter Challenge Mode at 90!</div>
       </div>
       <div class="mode-card" id="mode-endless" onclick="selectMode('endless')">
         <span class="mode-icon">∞</span>
@@ -906,6 +996,22 @@ nav {
           <span class="stat-row-label">Avg time</span>
           <span class="stat-row-val b" id="ds-avg">—</span>
         </div>
+        <div id="smart-score-panel" style="display:none; margin-top:6px;">
+          <div class="stat-row" style="flex-direction:column;align-items:flex-start;gap:6px;padding:12px 13px;">
+            <div style="display:flex;justify-content:space-between;width:100%">
+              <span class="stat-row-label">Score</span>
+              <span class="stat-row-val a" id="ss-score">0</span>
+            </div>
+            <div class="score-bar-wrap" style="width:100%">
+              <div class="score-bar-fill" id="ss-bar" style="width:0%"></div>
+              <div class="score-threshold-marker"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;width:100%;margin-top:2px">
+              <span style="font-size:0.65rem;color:var(--text-dim)" id="ss-mode-label">+8 / −5</span>
+              <span style="font-size:0.65rem;color:var(--text-dim)">Goal: 100</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- problem card -->
@@ -1017,6 +1123,10 @@ let sessionTimerInterval = null;
 
 let cfgSprintCount = 25;
 
+let smartScore = 0;
+let inChallengeMode = false;
+let challengeToastTimeout = null;
+
 const opSymbols = { addition:'+', subtraction:'−', multiplication:'×', division:'÷', dec2frac: '→', frac2dec: '→'};
 const opLabels  = { addition:'Addition', subtraction:'Subtraction', multiplication:'Multiplication', division:'Division', dec2frac: 'Dec → Frac', frac2dec: 'Frac → Dec'};
 const diffLabels = { 1:'Easy', 2:'Average', 3:'Difficult', 4:'Insane' };
@@ -1026,8 +1136,10 @@ function selectMode(m) {
   cfgMode = m;
   document.getElementById('mode-sprint').classList.toggle('selected', m==='sprint');
   document.getElementById('mode-endless').classList.toggle('selected', m==='endless');
+  document.getElementById('mode-smart').classList.toggle('selected', m==='smart');
   document.getElementById('start-btn').textContent =
-    m === 'sprint' ? 'Start Sprint →' : 'Start Endless →';
+    m === 'sprint' ? 'Start Sprint →' :
+    m === 'smart'  ? 'Start Smart Score →' : 'Start Endless →';
   document.getElementById('sprint-count-section').style.display =
     m === 'sprint' ? '' : 'none';
 }
@@ -1086,6 +1198,15 @@ function startSession() {
   sessionTotal = 0; sessionCorrect = 0;
   streak = 0; bestStreak = 0;
   questionNum = 0;
+
+  smartScore = 0;
+  inChallengeMode = false;
+  document.getElementById('smart-score-panel').style.display =
+    cfgMode === 'smart' ? 'block' : 'none';
+  document.getElementById('ss-score').textContent = '0';
+  document.getElementById('ss-bar').style.width = '0%';
+  document.getElementById('ss-bar').className = 'score-bar-fill';
+  document.getElementById('ss-mode-label').textContent = '+8 / −5';
 
   document.getElementById('nav-streak-wrap').style.display = 'flex';
   document.getElementById('nav-timer-wrap').style.display = 'flex';
@@ -1252,6 +1373,106 @@ function shuffle(arr) {
   return arr;
 }
 
+// ─── SMART SCORE ─────────────────────────────────────────────
+const SS_GOAL = 100;
+const SS_CHALLENGE_THRESHOLD = 90;
+const SS_POINTS_NORMAL   = { 1: 2, 2: 4, 3: 6, 4: 8 };
+const SS_POINTS_CHALLENGE = { 1: 1, 2: 2, 3: 3, 4: 4 };
+const SS_DEDUCT_NORMAL    = { 1: 1, 2: 2, 3: 3, 4: 4 };
+const SS_DEDUCT_CHALLENGE = { 1: 2, 2: 4, 3: 6, 4: 8 };
+
+function ssPointsForCorrect() {
+  return inChallengeMode ? SS_POINTS_CHALLENGE[currentDiff] : SS_POINTS_NORMAL[currentDiff];
+}
+
+function ssPointsForWrong() {
+  return inChallengeMode ? -SS_DEDUCT_CHALLENGE[currentDiff] : -SS_DEDUCT_NORMAL[currentDiff];
+}
+
+function updateSmartScore(isCorrect) {
+  const delta = isCorrect ? ssPointsForCorrect() : ssPointsForWrong();
+  smartScore = Math.max(smartScore + delta, -50); // floor at -50
+
+  // check challenge mode transitions
+  const wasChallenge = inChallengeMode;
+  inChallengeMode = smartScore >= SS_CHALLENGE_THRESHOLD;
+
+  if (inChallengeMode && !wasChallenge) showChallengeToast(true);
+  if (!inChallengeMode && wasChallenge) showChallengeToast(false);
+
+  renderSmartScoreUI(delta);
+
+  // check win condition
+  if (smartScore >= SS_GOAL) {
+    setTimeout(() => endSmartScore(), 600);
+  }
+}
+
+function renderSmartScoreUI(delta) {
+  const pct = Math.max(0, Math.min(100, (smartScore / SS_GOAL) * 100));
+  const bar = document.getElementById('ss-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'score-bar-fill' + (inChallengeMode ? ' challenge' : '') + (smartScore < 0 ? ' negative' : '');
+
+  document.getElementById('ss-score').textContent = smartScore;
+  
+  const c = SS_POINTS_NORMAL[currentDiff];
+  const d = SS_DEDUCT_NORMAL[currentDiff];
+  const cc = SS_POINTS_CHALLENGE[currentDiff];
+  const cd = SS_DEDUCT_CHALLENGE[currentDiff];
+  document.getElementById('ss-mode-label').textContent = inChallengeMode
+    ? `⚠ +${cc} / −${cd}`
+    : `+${c} / −${d}`;
+
+  // floating delta animation
+  animateScoreDelta(delta);
+}
+
+function animateScoreDelta(delta) {
+  const panel = document.getElementById('smart-score-panel');
+  const el = document.createElement('div');
+  el.className = 'score-delta ' + (delta > 0 ? 'plus' : 'minus');
+  el.textContent = (delta > 0 ? '+' : '') + delta;
+  el.style.cssText = `position:absolute;right:8px;top:0px;font-size:1.1rem;`;
+  panel.style.position = 'relative';
+  panel.appendChild(el);
+  // animate upward and fade
+  let frame = 0;
+  const anim = setInterval(() => {
+    frame++;
+    el.style.top = (-frame * 1.5) + 'px';
+    el.style.opacity = Math.max(0, 1 - frame / 30);
+    if (frame >= 30) { clearInterval(anim); el.remove(); }
+  }, 20);
+}
+
+function showChallengeToast(entering) {
+  const toast = document.getElementById('challenge-toast');
+  if (entering) {
+    toast.querySelector('.challenge-toast-title').textContent = '⚠ Challenge Mode!';
+    toast.querySelector('.challenge-toast-body').innerHTML =
+      'Score reached 90!<br>Higher minus, lower plus.<br>Don\'t Good luck!';
+  } else {
+    toast.querySelector('.challenge-toast-title').textContent = '↩ Back to Normal';
+    toast.querySelector('.challenge-toast-body').innerHTML =
+      'Score dropped below 90.<br>Back to normal.';
+  }
+  toast.classList.add('show');
+  clearTimeout(challengeToastTimeout);
+  challengeToastTimeout = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function endSmartScore() {
+  clearInterval(sessionTimerInterval);
+  clearInterval(qTimerInterval);
+  buildResultsScreen();
+  // add smart score specific info to subtitle
+  document.getElementById('res-title').textContent = '🎯 Goal Reached!';
+  document.getElementById('res-subtitle').textContent =
+    `You reached 100 points in ${sessionTotal} question${sessionTotal !== 1 ? 's' : ''}.`;
+  showScreen('results');
+}
+
 function nextQuestion() {
   questionNum++;
   answered = false;
@@ -1410,6 +1631,7 @@ function checkAnswer() {
     btn.onclick = nextQuestion;
   }
 
+  if (cfgMode === 'smart') updateSmartScore(isCorrect);
   updateDrillUI();
 }
 
@@ -1457,6 +1679,7 @@ function checkMC(choice, el) {
     btn.onclick = nextQuestion;
   }
 
+  if (cfgMode === 'smart') updateSmartScore(isCorrect);
   updateDrillUI();
 }
 
@@ -1521,6 +1744,8 @@ function buildResultsScreen() {
   document.getElementById('res-subtitle').textContent =
     cfgMode === 'sprint'
       ? `You answered all ${cfgSprintCount} questions.`
+      : cfgMode === 'smart'
+      ? `You answered ${total} question${total!==1?'s':''}.`
       : `You answered ${total} question${total!==1?'s':''}.`;
 
   document.getElementById('res-score').textContent = `${correct}/${total}`;
